@@ -5,7 +5,7 @@ import '../../../domain/entities/funcionario.dart';
 /// Menu lateral (NavigationDrawer) do app.
 /// Indices: 0 Inicio, 1 Clientes, 2 Funcionarios, 3 Agendamentos,
 /// 4 Comprovantes, 5 Identificacao, 6 Conversao, 7 Catalogo (caes),
-/// 8 Coelhos, 9 Multiraca.
+/// 8 Multiraca, 9 Configuracoes.
 class AppDrawer extends StatelessWidget {
   const AppDrawer({
     super.key,
@@ -29,8 +29,8 @@ class AppDrawer extends StatelessWidget {
     (Icons.photo_camera_outlined, 'Identificacao'),
     (Icons.swap_horiz_outlined, 'Conversao'),
     (Icons.menu_book_outlined, 'Catalogo'),
-    (Icons.pets, 'Coelhos'),
     (Icons.favorite_outline, 'Multiraça'),
+    (Icons.settings_outlined, 'Configurações'),
   ];
 
   @override

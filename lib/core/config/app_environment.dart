@@ -19,6 +19,7 @@ class AppEnvironment {
     this.postgresDatabase = 'veterinario',
     this.postgresUser = 'postgres',
     this.postgresPassword = '',
+    this.postgresConnectionString = '',
     this.ollamaBaseUrl = 'http://localhost:11434',
     this.ollamaModel = 'llama3.2-vision',
   });
@@ -29,6 +30,27 @@ class AppEnvironment {
   final String postgresDatabase;
   final String postgresUser;
   final String postgresPassword;
+
+  /// Connection string completa (tem prioridade sobre os campos
+  /// PGHOST/PGUSER/... quando preenchida — vem da tela Configuracoes
+  /// ou da --dart-define=PGCONNECTION_STRING).
+  final String postgresConnectionString;
+
+  AppEnvironment copyWith({
+    AppDatabaseType? databaseType,
+    String? postgresConnectionString,
+  }) => AppEnvironment(
+    databaseType: databaseType ?? this.databaseType,
+    postgresHost: postgresHost,
+    postgresPort: postgresPort,
+    postgresDatabase: postgresDatabase,
+    postgresUser: postgresUser,
+    postgresPassword: postgresPassword,
+    postgresConnectionString:
+        postgresConnectionString ?? this.postgresConnectionString,
+    ollamaBaseUrl: ollamaBaseUrl,
+    ollamaModel: ollamaModel,
+  );
 
   /// IA local (Ollama) da tela de identificacao. Offline: o servidor
   /// roda na propria maquina/rede (padrao localhost:11434; no emulador
@@ -59,6 +81,9 @@ class AppEnvironment {
         defaultValue: 'postgres',
       ),
       postgresPassword: const String.fromEnvironment('PGPASSWORD'),
+      postgresConnectionString: const String.fromEnvironment(
+        'PGCONNECTION_STRING',
+      ),
       ollamaBaseUrl: const String.fromEnvironment(
         'OLLAMA_URL',
         defaultValue: 'http://localhost:11434',

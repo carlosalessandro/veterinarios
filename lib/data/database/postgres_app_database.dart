@@ -2,6 +2,7 @@ import 'package:postgres/postgres.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../core/database/app_database.dart';
+import '../../core/utils/postgres_connection_string.dart';
 
 /// Banco de PRODUCAO: PostgreSQL remoto.
 ///
@@ -20,15 +21,26 @@ class PostgresAppDatabase implements AppDatabase {
   final AppEnvironment _env;
   Connection? _connection;
 
-  Future<Connection> get _conn async => _connection ??= await Connection.open(
-    Endpoint(
-      host: _env.postgresHost,
-      port: _env.postgresPort,
-      database: _env.postgresDatabase,
-      username: _env.postgresUser,
-      password: _env.postgresPassword,
-    ),
-  );
+  Future<Connection> get _conn async {
+    if (_connection != null) return _connection!;
+    // Connection string completa (tela Configuracoes/compilacao)
+    // tem prioridade sobre os campos host/porta/usuario separados.
+    final connStr = _env.postgresConnectionString.trim();
+    _connection = connStr.isNotEmpty
+        ? await Connection.openFromUrl(
+            PostgresConnectionString.normalizar(connStr),
+          )
+        : await Connection.open(
+            Endpoint(
+              host: _env.postgresHost,
+              port: _env.postgresPort,
+              database: _env.postgresDatabase,
+              username: _env.postgresUser,
+              password: _env.postgresPassword,
+            ),
+          );
+    return _connection!;
+  }
 
   @override
   Future<void> initialize() async {

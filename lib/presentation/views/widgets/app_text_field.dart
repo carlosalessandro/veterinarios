@@ -34,7 +34,8 @@ class AppTextField extends StatelessWidget {
       validator: validator,
       keyboardType: keyboardType,
       obscureText: obscureText,
-      maxLines: maxLines,
+      // Campo mascarado nao pode ser multiline (assert do Flutter).
+      maxLines: obscureText ? 1 : maxLines,
       onChanged: onChanged,
       enabled: enabled,
       decoration: InputDecoration(

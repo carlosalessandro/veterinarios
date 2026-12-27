@@ -9,6 +9,7 @@ import '../../data/datasources/funcionario_datasource_impl.dart';
 import '../../data/datasources/raca_datasource_impl.dart';
 import '../../data/repositories/agendamento_repository_impl.dart';
 import '../../data/services/ollama_vision_service.dart';
+import '../../data/services/postgres_connection_tester.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../data/repositories/cliente_repository_impl.dart';
 import '../../data/repositories/comprovante_repository_impl.dart';
@@ -21,8 +22,10 @@ import '../../domain/repositories/comprovante_repository.dart';
 import '../../domain/repositories/funcionario_repository.dart';
 import '../../domain/repositories/raca_repository.dart';
 import '../config/app_environment.dart';
+import '../config/database_config.dart';
 import '../database/app_database.dart';
 import 'app_database_factory.dart';
+import 'postgres_tester_factory.dart';
 
 /// Composition root: monta o grafo de dependencias uma unica vez.
 /// E aqui — e so aqui — que se escolhe SQLite (dev) ou PostgreSQL (prod).
@@ -30,6 +33,8 @@ import 'app_database_factory.dart';
 class AppDependencies {
   AppDependencies({
     required this.environment,
+    required this.databaseConfig,
+    required this.postgresConnectionTester,
     required this.ollamaVisionService,
     required this.database,
     required this.clienteRepository,
@@ -41,6 +46,16 @@ class AppDependencies {
   });
 
   final AppEnvironment environment;
+
+  /// Banco efetivamente em uso (tipo + connection string da abertura).
+  final DatabaseConfig databaseConfig;
+
+  /// Testador de conexao PostgreSQL (tela Configuracoes).
+  final PostgresConnectionTester postgresConnectionTester;
+
+  /// Reinicia o app recarregando a configuracao salva (tela
+  /// Configuracoes). Definido pelo main; null em testes.
+  Future<void> Function()? onRestartApp;
 
   /// IA local (Ollama) usada pela tela de identificacao.
   final OllamaVisionService ollamaVisionService;
@@ -69,6 +84,11 @@ class AppDependencies {
 
     return AppDependencies(
       environment: environment,
+      databaseConfig: DatabaseConfig(
+        type: environment.databaseType,
+        postgresConnectionString: environment.postgresConnectionString,
+      ),
+      postgresConnectionTester: createPostgresConnectionTester(),
       ollamaVisionService: OllamaVisionService(
         baseUrl: environment.ollamaBaseUrl,
         model: environment.ollamaModel,

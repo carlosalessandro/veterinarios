@@ -6,7 +6,7 @@ import '../../viewmodels/sessao_viewmodel.dart';
 import '../agendamentos/agendamento_page.dart';
 import '../catalogo/catalogo_page.dart';
 import '../clientes/cliente_page.dart';
-import '../coelhos/coelhos_page.dart';
+import '../config/configuracao_page.dart';
 import '../conversao/conversao_page.dart';
 import '../comprovantes/comprovante_page.dart';
 import '../dashboard/dashboard_page.dart';
@@ -39,8 +39,8 @@ class _HomePageState extends State<HomePage> {
     'Identificacao',
     'Conversao',
     'Catalogo',
-    'Coelhos',
     'Multiraça',
+    'Configurações',
   ];
 
   void _logout() {
@@ -66,8 +66,8 @@ class _HomePageState extends State<HomePage> {
       IdentificacaoPage(dependencies: deps),
       const ConversaoPage(),
       CatalogoPage(dependencies: deps),
-      CoelhosPage(dependencies: deps),
       MultiracaPage(dependencies: deps),
+      ConfiguracaoPage(dependencies: deps),
     ];
 
     return Scaffold(

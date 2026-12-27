@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:veterinario/core/config/app_environment.dart';
+import 'package:veterinario/core/config/database_config.dart';
+import 'package:veterinario/core/di/postgres_tester_factory.dart';
 import 'package:veterinario/core/database/app_database.dart';
 import 'package:veterinario/core/di/app_dependencies.dart';
 import 'package:veterinario/data/datasources/raca_datasource_impl.dart';
@@ -40,6 +42,8 @@ void main() {
     final funcionarios = FakeFuncionarioRepository();
     final dependencies = AppDependencies(
       environment: const AppEnvironment(databaseType: AppDatabaseType.sqlite),
+      databaseConfig: const DatabaseConfig(type: AppDatabaseType.sqlite),
+      postgresConnectionTester: createPostgresConnectionTester(),
       ollamaVisionService: OllamaVisionService(),
       database: _FakeDatabase(),
       clienteRepository: FakeClienteRepository(),

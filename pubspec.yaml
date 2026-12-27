@@ -57,6 +57,8 @@ dependencies:
   http: ^1.2.2
   # Graficos do painel (barras, pizza/donut)
   fl_chart: ^0.70.2
+  # Persistencia leve de configuracoes (banco escolhido, Ollama)
+  shared_preferences: ^2.3.2
 
 dev_dependencies:
   flutter_test:

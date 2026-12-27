@@ -42,13 +42,17 @@ void main() {
     expect(await repository.getById('siames'), isNull);
   });
 
-  test('ViewModel filtra especie e busca', () async {
-    final vm = CatalogoViewModel(
-      repository,
-      especieInicial: EspecieAnimal.cachorro,
-    );
+  test('ViewModel: catalogo unico com filtro por especie e busca', () async {
+    final vm = CatalogoViewModel(repository);
     await vm.load();
+    expect(vm.racas.length, 68); // todas: caes + coelhos
+
+    await vm.filtrarEspecie(EspecieAnimal.cachorro);
     expect(vm.racas.length, 36);
+
+    await vm.filtrarEspecie(EspecieAnimal.coelho);
+    expect(vm.racas.length, 32);
+    expect(vm.racas.every((r) => r.especie == EspecieAnimal.coelho), isTrue);
 
     await vm.filtrarEspecie(EspecieAnimal.gato);
     expect(vm.racas.length, 0);
@@ -56,17 +60,6 @@ void main() {
     await vm.filtrarEspecie(null);
     await vm.buscar('golden');
     expect(vm.racas.single.nome, 'Golden Retriever');
-
-    final vmCoelhos = CatalogoViewModel(
-      repository,
-      especieInicial: EspecieAnimal.coelho,
-    );
-    await vmCoelhos.load();
-    expect(vmCoelhos.racas.length, 32);
-    expect(
-      vmCoelhos.racas.every((r) => r.especie == EspecieAnimal.coelho),
-      isTrue,
-    );
   });
 }
 

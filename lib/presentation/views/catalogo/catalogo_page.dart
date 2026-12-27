@@ -9,37 +9,25 @@ import '../widgets/empty_state.dart';
 import 'raca_detail_page.dart';
 import 'widgets/raca_image.dart';
 
-/// Catalogo de racas (foto, busca e caracteristicas), filtrado por
-/// especie: padrao cachorros; a tela Coelhos reutiliza esta pagina
-/// com [EspecieAnimal.coelho]. (Gatos entram numa proxima fase.)
+/// Catalogo UNICO de racas (foto, busca e caracteristicas), com
+/// filtro por especie: Todas, Cachorros ou Coelhos.
+/// (Gatos entram numa proxima fase.)
 class CatalogoPage extends StatelessWidget {
-  const CatalogoPage({
-    super.key,
-    required this.dependencies,
-    this.especie = EspecieAnimal.cachorro,
-    this.subtitulo = 'Catalogo de racas de cachorros — gatos em breve.',
-  });
+  const CatalogoPage({super.key, required this.dependencies});
 
   final AppDependencies dependencies;
-  final EspecieAnimal especie;
-  final String subtitulo;
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => CatalogoViewModel(
-        dependencies.racaRepository,
-        especieInicial: especie,
-      )..load(),
-      child: _CatalogoView(subtitulo: subtitulo),
+      create: (_) => CatalogoViewModel(dependencies.racaRepository)..load(),
+      child: const _CatalogoView(),
     );
   }
 }
 
 class _CatalogoView extends StatelessWidget {
-  const _CatalogoView({required this.subtitulo});
-
-  final String subtitulo;
+  const _CatalogoView();
 
   void _abrirDetalhe(BuildContext context, RacaAnimal raca) {
     Navigator.of(
@@ -65,7 +53,41 @@ class _CatalogoView extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(subtitulo, style: const TextStyle(fontSize: 12)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(switch (vm.especie) {
+                  null =>
+                    'Todas as especies — cachorros e coelhos (gatos em breve).',
+                  EspecieAnimal.cachorro => 'Somente cachorros.',
+                  EspecieAnimal.coelho => 'Somente coelhos.',
+                  EspecieAnimal.gato => 'Somente gatos.',
+                }, style: const TextStyle(fontSize: 12)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    ChoiceChip(
+                      label: const Text('Todas'),
+                      selected: vm.especie == null,
+                      onSelected: (_) => vm.filtrarEspecie(null),
+                    ),
+                    ChoiceChip(
+                      label: const Text('Cachorros'),
+                      selected: vm.especie == EspecieAnimal.cachorro,
+                      onSelected: (_) =>
+                          vm.filtrarEspecie(EspecieAnimal.cachorro),
+                    ),
+                    ChoiceChip(
+                      label: const Text('Coelhos'),
+                      selected: vm.especie == EspecieAnimal.coelho,
+                      onSelected: (_) =>
+                          vm.filtrarEspecie(EspecieAnimal.coelho),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 8),
           Expanded(
